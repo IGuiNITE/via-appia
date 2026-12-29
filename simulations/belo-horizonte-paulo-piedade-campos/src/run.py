@@ -140,20 +140,21 @@ def write_inputs(folder: Path, trips, side_green: int) -> None:
     ET.ElementTree(add).write(folder / "signals.xml")
 
 
-def run_one(job: tuple[str, str, int, int, int]) -> dict:
-    pattern, scenario, level, seed, port = job
+def run_one(job: tuple[str, str, int, int]) -> dict:
+    pattern, scenario, level, seed = job
     cfg = SCENARIOS[scenario]
     trips = make_trips(level, pattern, seed, cfg["peaked"])
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         write_inputs(folder, trips, cfg["side_green"])
+        # Let TraCI choose a free port and retry if another worker takes it.
         traci.start([
             "sumo", "--net-file", str(NET), "--route-files", str(folder / "trips.xml"),
             "--additional-files", str(folder / "signals.xml"), "--seed", str(seed), "--end", str(END_S),
             "--time-to-teleport", "300", "--collision.check-junctions", "true",
             "--tripinfo-output", str(folder / "trips.out.xml"), "--tripinfo-output.write-unfinished", "true",
             "--statistic-output", str(folder / "stats.xml"), "--no-step-log", "true", "--no-warnings", "true",
-        ], port=port)
+        ])
         blocked = 0
         queue = dict.fromkeys(ENTRY_EDGES, 0)
         try:
@@ -229,10 +230,9 @@ def summarize(rows: list[dict]) -> list[dict]:
 
 def main() -> None:
     if "--smoke" in sys.argv[1:]:
-        print(json.dumps(run_one(("toward_avenue", "reference", 1200, 42, 34000)), indent=2))
+        print(json.dumps(run_one(("toward_avenue", "reference", 1200, 42)), indent=2))
         return
     jobs = [(p, s, lv, sd) for p in PATTERNS for lv in LEVELS for s in SCENARIOS for sd in SEEDS]
-    jobs = [(*j, 34100 + i) for i, j in enumerate(jobs)]
     with ProcessPoolExecutor(max_workers=os.cpu_count()) as pool:
         rows = list(pool.map(run_one, jobs))
     RESULTS.mkdir(exist_ok=True)

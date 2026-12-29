@@ -65,9 +65,10 @@ Avenue drivers pay for the extra side green. In the first pattern they lose abou
 On a normal school-term weekday, count for one hour in 5-minute steps, during the jam:
 
 1. cars entering from each of the four arms, and how many leave by the east arm
-2. how long the signal's full cycle lasts, and how many seconds of green the side street gets
-3. how often the queue from the signal reaches the roundabout
-4. people crossing on foot
+2. cars on Avenida Barão Homem de Melo in each direction
+3. how long the signal's full cycle lasts, and how many seconds of green the side street gets
+4. how often the queue from the signal reaches the roundabout
+5. people crossing on foot
 
 Do not record faces, license plates or individual trips. This model would be wrong about the signal if the roundabout jams while the east arm is moving freely.
 
